@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bayesian Medical Diagnosis Engine</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#diagnosis" aria-label="Bayesian Diagnosis Home">
+        <span class="brand-mark">BN</span>
+        <span>
+          <strong>Clinical Reasoning Engine</strong>
+          <small>Bayesian networks for diagnostic inference</small>
+        </span>
+      </a>
+      <nav aria-label="Primary">
+        <a href="#diagnosis">Diagnosis</a>
+        <a href="#network">Network</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#benchmarks">Benchmarks</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" id="diagnosis">
+        <div class="hero-copy">
+          <p class="eyebrow">Probabilistic Clinical Decision Support</p>
+          <h1>Evidence in, posterior probabilities out.</h1>
+          <p>
+            A clean working prototype based on the presentation: it ingests symptoms, EHR notes,
+            and lab values, routes cases to a targeted sub-network, updates disease beliefs, and
+            explains the strongest diagnostic influences.
+          </p>
+          <div class="hero-actions">
+            <a class="button primary" href="#engine">Run engine</a>
+            <a class="button ghost" href="#learn">Explore Bayes rule</a>
+          </div>
+        </div>
+        <div class="hero-panel" aria-label="Live model summary">
+          <div class="panel-heading">
+            <span>Current route</span>
+            <strong id="routeLabel">Respiratory Sub-BN</strong>
+          </div>
+          <div class="probability-stack">
+            <div>
+              <span>Flu</span>
+              <strong id="heroFlu">5.0%</strong>
+              <meter id="heroFluMeter" min="0" max="1" value="0.05"></meter>
+            </div>
+            <div>
+              <span>Pneumonia</span>
+              <strong id="heroPneumonia">1.0%</strong>
+              <meter id="heroPneumoniaMeter" min="0" max="1" value="0.01"></meter>
+            </div>
+          </div>
+          <p id="heroExplanation">Baseline priors are active until evidence is selected.</p>
+        </div>
+      </section>
+
+      <section class="section" id="engine">
+        <div class="section-title">
+          <p class="eyebrow">Working Reasoning Engine</p>
+          <h2>Context-aware diagnosis workspace</h2>
+        </div>
+        <div class="engine-grid">
+          <form class="control-panel" id="diagnosisForm">
+            <fieldset>
+              <legend>Observed symptoms</legend>
+              <label><input type="checkbox" name="fever" /> Fever</label>
+              <label><input type="checkbox" name="cough" /> Persistent cough</label>
+              <label><input type="checkbox" name="chestPain" /> Chest pain</label>
+              <label><input type="checkbox" name="fatigue" /> Fatigue</label>
+            </fieldset>
+
+            <label class="field">
+              EHR note
+              <textarea id="ehrNote" rows="5" placeholder="Example: Patient reports fever and cough for two days."></textarea>
+            </label>
+
+            <div class="lab-grid">
+              <label class="field">
+                Temperature
+                <input id="temperature" type="range" min="96" max="104" step="0.1" value="98.6" />
+                <output id="temperatureOut">98.6°F</output>
+              </label>
+              <label class="field">
+                Oxygen saturation
+                <input id="oxygen" type="range" min="82" max="100" step="1" value="98" />
+                <output id="oxygenOut">98%</output>
+              </label>
+            </div>
+
+            <div class="form-actions">
+              <button class="button primary" type="submit">Run inference</button>
+              <button class="button ghost" type="button" id="resetBtn">Reset</button>
+            </div>
+          </form>
+
+          <section class="results-panel" aria-live="polite">
+            <div class="panel-heading">
+              <span>Posterior probabilities</span>
+              <strong id="confidenceLabel">Baseline</strong>
+            </div>
+            <div class="diagnosis-bars" id="diagnosisBars"></div>
+            <div class="xai-box">
+              <h3>Explainable AI log</h3>
+              <ol id="xaiLog"></ol>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="section split" id="network">
+        <div>
+          <p class="eyebrow">Bayesian Network</p>
+          <h2>A directed acyclic graph keeps uncertainty explicit.</h2>
+          <p>
+            The prototype separates the medical knowledge graph from the execution logic. Nodes
+            represent disease and evidence variables; directed edges encode conditional dependency.
+          </p>
+          <div class="dag" aria-label="Bayesian network graph">
+            <div class="node disease flu">Flu</div>
+            <div class="node disease pneumonia">Pneumonia</div>
+            <div class="edge e1"></div>
+            <div class="edge e2"></div>
+            <div class="edge e3"></div>
+            <div class="edge e4"></div>
+            <div class="node symptom fever">Fever</div>
+            <div class="node symptom cough">Cough</div>
+          </div>
+        </div>
+        <div class="info-panel" id="learn">
+          <h3>Bayes rule calculator</h3>
+          <p class="formula">P(H | E) = P(E | H) x P(H) / P(E)</p>
+          <div class="calculator">
+            <label>Prior P(H)<input id="prior" type="number" min="0" max="1" step="0.01" value="0.05" /></label>
+            <label>Likelihood P(E|H)<input id="likelihood" type="number" min="0" max="1" step="0.01" value="0.85" /></label>
+            <label>Evidence P(E)<input id="evidence" type="number" min="0.01" max="1" step="0.01" value="0.23" /></label>
+          </div>
+          <div class="posterior-card">
+            <span>Posterior P(H|E)</span>
+            <strong id="bayesResult">18.5%</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-title">
+          <p class="eyebrow">CPT and Inference</p>
+          <h2>Conditional probability tables drive belief updates.</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Flu</th>
+                <th>Pneumonia</th>
+                <th>P(Fever = True)</th>
+                <th>P(Fever = False)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>False</td><td>False</td><td>0.02</td><td>0.98</td></tr>
+              <tr><td>True</td><td>False</td><td>0.85</td><td>0.15</td></tr>
+              <tr><td>False</td><td>True</td><td>0.92</td><td>0.08</td></tr>
+              <tr><td>True</td><td>True</td><td>0.99</td><td>0.01</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="method-row">
+          <article>
+            <span>Exact inference</span>
+            <strong>Variable elimination</strong>
+            <p>Precise calculations for smaller networks by summing over hidden variables.</p>
+          </article>
+          <article>
+            <span>Approximate inference</span>
+            <strong>MCMC sampling</strong>
+            <p>Scales to larger clinical graphs by approximating the joint distribution.</p>
+          </article>
+          <article>
+            <span>Bidirectional flow</span>
+            <strong>Diagnosis and prognosis</strong>
+            <p>Supports symptom-to-disease and disease-to-risk reasoning paths.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="architecture">
+        <div class="section-title">
+          <p class="eyebrow">Proposed Enhanced System</p>
+          <h2>Decoupled multi-tier architecture</h2>
+        </div>
+        <div class="architecture">
+          <div class="arch-card">Clinical inputs<br /><span>EHR, symptoms, labs</span></div>
+          <div class="connector" aria-hidden="true"></div>
+          <div class="arch-card active">Reasoning broker<br /><span>Context routing and XAI</span></div>
+          <div class="connector" aria-hidden="true"></div>
+          <div class="subnets">
+            <div class="arch-card">Respiratory Sub-BN</div>
+            <div class="arch-card">Cardio Sub-BN</div>
+          </div>
+        </div>
+        <div class="workflow">
+          <article><b>1</b><span>Ingestion</span><small>Patient evidence enters the broker.</small></article>
+          <article><b>2</b><span>Context routing</span><small>Relevant sub-network is selected.</small></article>
+          <article><b>3</b><span>MCMC sampling</span><small>Local approximate inference runs.</small></article>
+          <article><b>4</b><span>Convergence</span><small>Posteriors resolve conflicts.</small></article>
+          <article><b>5</b><span>UI delivery</span><small>Clinician view shows scores and causes.</small></article>
+        </div>
+      </section>
+
+      <section class="section" id="benchmarks">
+        <div class="section-title">
+          <p class="eyebrow">Performance</p>
+          <h2>Accuracy, runtime, and data compatibility</h2>
+        </div>
+        <div class="benchmark-grid">
+          <article>
+            <span>Traditional flattened BN</span>
+            <strong>81.2%</strong>
+            <meter min="0" max="100" value="81.2"></meter>
+            <small>4.82 seconds, manual checkboxes only</small>
+          </article>
+          <article>
+            <span>Decision trees</span>
+            <strong>64.5%</strong>
+            <meter min="0" max="100" value="64.5"></meter>
+            <small>0.02 seconds, rigid with missing values</small>
+          </article>
+          <article class="winner">
+            <span>Decoupled Sub-BN framework</span>
+            <strong>94.8%</strong>
+            <meter min="0" max="100" value="94.8"></meter>
+            <small>0.18 seconds, polymorphic EHR streams</small>
+          </article>
+        </div>
+      </section>
+
+      <section class="section final-grid">
+        <article>
+          <p class="eyebrow">Deployment</p>
+          <h2>Where the model applies</h2>
+          <ul>
+            <li>Emergency room triage scoring</li>
+            <li>ICU sepsis early-warning monitoring</li>
+            <li>Rural telemedicine with limited labs</li>
+            <li>Multi-morbid geriatric care</li>
+          </ul>
+        </article>
+        <article>
+          <p class="eyebrow">Future Work</p>
+          <h2>What comes next</h2>
+          <ul>
+            <li>Automated graph learning from clinical data</li>
+            <li>Deep learning feature extraction for imaging</li>
+            <li>Federated tuning across hospitals</li>
+            <li>Gene sequencing nodes for personalized oncology</li>
+          </ul>
+        </article>
+      </section>
+    </main>
+
+    <footer>
+      Educational prototype only. It demonstrates Bayesian reasoning concepts and is not a medical device.
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>
